@@ -106,3 +106,13 @@ The v64 project documents its optimized runtime under `build/`, including `libv8
 - Browser multi-core execution requires cross-origin isolation headers (`COOP: same-origin` and `COEP: require-corp`). Without those headers, v64 can fall back to cores taking turns on one thread.
 
 See the upstream repository and README for full build prerequisites, emulator configuration, supported devices and guest compatibility: https://github.com/speedyHKjournalist/v64
+
+
+## This build's appearance and persistence updates
+
+- Dark and light themes are available from the title bar and Global Settings. The selected theme is remembered in local browser storage.
+- VM Go profile and snapshot metadata are checkpointed every 1 second. The title bar shows the latest checkpoint time.
+- Sparse VMIG v1 import/export is available through the VMIG controls. The format specification is in `VMIG-FORMAT.md`.
+- Sparse disk block writes are committed to IndexedDB by the storage engine as writes complete; the 1-second timer checkpoints VM profiles. This is not a guarantee of a full guest RAM/CPU-state snapshot.
+- **Runtime limitation:** the current emulator adapters do not yet bridge guest hard-disk writes to the VMIG block device. The v64 adapter currently reports this limitation; the IMG path is a temporary in-memory attachment. VMIG import/export works as a disk-container workflow, but this build should not be described as having fully persistent guest disk I/O.
+- **Background image:** the source ZIP did not contain the referenced background image. Re-upload that image to add it as the actual wallpaper; this build retains a translucent visual treatment ready for the wallpaper.
