@@ -1,0 +1,18 @@
+{
+  "name": "vm-go",
+  "version": "1.1.0",
+  "description": "VM Go virtual machine manager with native sparse VMIG disk format",
+  "main": "index.html",
+  "window": {
+    "title": "VM Go",
+    "width": 1440,
+    "height": 900,
+    "min_width": 1000,
+    "min_height": 700,
+    "position": "center",
+    "toolbar": false,
+    "frame": true,
+    "resizable": true
+  },
+  "nodejs": false
+}
