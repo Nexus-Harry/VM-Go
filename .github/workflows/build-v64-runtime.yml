@@ -1,0 +1,78 @@
+name: Build v64 runtime for VM Go
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-v64:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out VM Go
+        uses: actions/checkout@v4
+
+      - name: Check out upstream v64
+        uses: actions/checkout@v4
+        with:
+          repository: speedyHKjournalist/v64
+          ref: master
+          path: v64-src
+
+      - name: Install system build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential make clang openjdk-17-jre-headless
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+          cache: npm
+          cache-dependency-path: v64-src/package-lock.json
+
+      - name: Set up Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build optimized v64 browser runtime
+        working-directory: v64-src
+        run: make all
+
+      - name: Assemble VM Go runtime folder
+        run: |
+          mkdir -p vmgo-v64-runtime/vendor/v64
+          cp -a v64-src/build vmgo-v64-runtime/vendor/v64/build
+          cp -a v64-src/bios vmgo-v64-runtime/vendor/v64/bios
+          test -f vmgo-v64-runtime/vendor/v64/build/libv86.mjs
+          test -f vmgo-v64-runtime/vendor/v64/build/v86.wasm
+          test -f vmgo-v64-runtime/vendor/v64/bios/seabios.bin
+          test -f vmgo-v64-runtime/vendor/v64/bios/vgabios.bin
+          cat > vmgo-v64-runtime/INSTALL.txt <<'EOF'
+          VM Go v64 runtime bundle
+
+          Extract this artifact at the ROOT of your VM Go repository.
+          It must create:
+            vendor/v64/build/libv86.mjs
+            vendor/v64/build/v86.wasm
+            vendor/v64/bios/seabios.bin
+            vendor/v64/bios/vgabios.bin
+
+          Keep the complete build/ and bios/ directories together. VM Go's
+          V64Adapter imports libv86.mjs and loads the WASM and BIOS assets
+          from these paths.
+
+          This artifact contains built runtime files from:
+          https://github.com/speedyHKjournalist/v64
+          Review that repository's license and notices before redistribution.
+          EOF
+
+      - name: Upload ready-to-install v64 runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: vmgo-v64-runtime
+          path: vmgo-v64-runtime/
+          if-no-files-found: error
+          retention-days: 14
